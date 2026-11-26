@@ -229,7 +229,7 @@ namespace knjizara
 
         private void button1_Click(object sender, EventArgs e)
         {
-            DodajKnjiguForm df = new DodajKnjiguForm(redKnjizara);
+            Form2 df = new Form2(redKnjizara);
             if (df.ShowDialog() == DialogResult.OK)
             {
                 redKnjizara.Enqueue(df.NovaKnjiga);
@@ -286,7 +286,7 @@ namespace knjizara
                 return;
             }
 
-            StatistikaForm sf = new StatistikaForm(redKnjizara);
+            Form3 sf = new Form3(redKnjizara);
             sf.ShowDialog();
         }
 
@@ -303,7 +303,7 @@ namespace knjizara
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">DodajKnjiguForm.cs</span>
+      <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 81 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -320,11 +320,11 @@ using System.Windows.Forms;
 
 namespace knjizara
 {
-    public partial class DodajKnjiguForm : Form
+    public partial class Form2 : Form
     {
         public Knjiga NovaKnjiga { get; private set; }
         private Queue&lt;Knjiga&gt; postojeceKnjige;
-        public DodajKnjiguForm(Queue&lt;Knjiga&gt; knjige)
+        public Form2(Queue&lt;Knjiga&gt; knjige)
         {
             InitializeComponent();
             this.postojeceKnjige = knjige;
@@ -392,7 +392,7 @@ namespace knjizara
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 84 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -410,10 +410,10 @@ using System.Windows.Forms.DataVisualization.Charting;
 
 namespace knjizara
 {
-    public partial class StatistikaForm : Form
+    public partial class Form3 : Form
     {
         private Queue&lt;Knjiga&gt; knjige;
-        public StatistikaForm(Queue&lt;Knjiga&gt; datiKnjige)
+        public Form3(Queue&lt;Knjiga&gt; datiKnjige)
         {
             InitializeComponent();
             this.knjige = datiKnjige;
@@ -636,7 +636,7 @@ namespace cvecara
 
         private void button1_Click(object sender, EventArgs e)
         {
-            UnosForm uf = new UnosForm(redCvecara);
+            Form2 uf = new Form2(redCvecara);
             if (uf.ShowDialog() == DialogResult.OK)
             {
                 redCvecara.Enqueue(uf.NovaPorudzbina);
@@ -693,7 +693,7 @@ namespace cvecara
                 return;
             }
 
-            StatistikaForm sf = new StatistikaForm(redCvecara);
+            Form3 sf = new Form3(redCvecara);
             sf.ShowDialog();
         }
 
@@ -710,7 +710,7 @@ namespace cvecara
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 85 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -727,11 +727,11 @@ using System.Windows.Forms;
 
 namespace cvecara
 {
-    public partial class UnosForm : Form
+    public partial class Form2 : Form
     {
         public Porudzbina NovaPorudzbina { get; private set; }
         private Queue&lt;Porudzbina&gt; postojecePorudzbine;
-        public UnosForm(Queue&lt;Porudzbina&gt; porudzbine)
+        public Form2(Queue&lt;Porudzbina&gt; porudzbine)
         {
             InitializeComponent();
             this.postojecePorudzbine = porudzbine;
@@ -803,7 +803,7 @@ namespace cvecara
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -821,10 +821,10 @@ using System.Windows.Forms.DataVisualization.Charting;
 
 namespace cvecara
 {
-    public partial class StatistikaForm : Form
+    public partial class Form3 : Form
     {
         private Queue&lt;Porudzbina&gt; porudzbine;
-        public StatistikaForm(Queue&lt;Porudzbina&gt; datePorudzbine)
+        public Form3(Queue&lt;Porudzbina&gt; datePorudzbine)
         {
             InitializeComponent();
             this.porudzbine = datePorudzbine;
@@ -1044,7 +1044,7 @@ namespace restoran
 
         private void button1_Click(object sender, EventArgs e)
         {
-            UnosForm uf = new UnosForm(recnikPorudzbina);
+            Form2 uf = new Form2(recnikPorudzbina);
             if (uf.ShowDialog() == DialogResult.OK)
             {
                 recnikPorudzbina.Add(uf.BrojPorudzbine, uf.NovaPorudzbina);
@@ -1108,7 +1108,7 @@ namespace restoran
                 return;
             }
 
-            StatistikaForm sf = new StatistikaForm(recnikPorudzbina);
+            Form3 sf = new Form3(recnikPorudzbina);
             sf.ShowDialog();
         }
 
@@ -1125,7 +1125,7 @@ namespace restoran
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 91 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -1142,12 +1142,12 @@ using System.Windows.Forms;
 
 namespace restoran
 {
-    public partial class UnosForm : Form
+    public partial class Form2 : Form
     {
         public int BrojPorudzbine { get; private set; }
         public Porudzbina NovaPorudzbina { get; private set; }
         private Dictionary&lt;int, Porudzbina&gt; postojecePorudzbine;
-        public UnosForm(Dictionary&lt;int, Porudzbina&gt; porudzbine)
+        public Form2(Dictionary&lt;int, Porudzbina&gt; porudzbine)
         {
             InitializeComponent();
             this.postojecePorudzbine = porudzbine;
@@ -1224,7 +1224,7 @@ namespace restoran
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -1242,10 +1242,10 @@ using System.Windows.Forms.DataVisualization.Charting;
 
 namespace restoran
 {
-    public partial class StatistikaForm : Form
+    public partial class Form3 : Form
     {
         private Dictionary&lt;int, Porudzbina&gt; porudzbine;
-        public StatistikaForm(Dictionary&lt;int, Porudzbina&gt; datePorudzbine)
+        public Form3(Dictionary&lt;int, Porudzbina&gt; datePorudzbine)
         {
             InitializeComponent();
             this.porudzbine = datePorudzbine;
@@ -1473,7 +1473,7 @@ namespace hotel
 
         private void button1_Click(object sender, EventArgs e)
         {
-            UnosForm uf = new UnosForm();
+            Form2 uf = new Form2();
             if (uf.ShowDialog() == DialogResult.OK)
             {
                 poslednjaSifra++;
@@ -1516,7 +1516,7 @@ namespace hotel
                 return;
             }
 
-            Statistika sf = new Statistika(recnikGostiju);
+            Form3 sf = new Form3(recnikGostiju);
             sf.ShowDialog();
         }
 
@@ -1548,7 +1548,7 @@ namespace hotel
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 77 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -1565,10 +1565,10 @@ using System.Windows.Forms;
 
 namespace hotel
 {
-    public partial class UnosForm : Form
+    public partial class Form2 : Form
     {
         public Gost NoviGost { get; private set; }
-        public UnosForm()
+        public Form2()
         {
             InitializeComponent();
             for (int i = 1; i &lt;= 10; i++)
@@ -1633,7 +1633,7 @@ namespace hotel
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">Statistika.cs</span>
+      <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 86 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -1651,10 +1651,10 @@ using System.Windows.Forms.DataVisualization.Charting;
 
 namespace hotel
 {
-    public partial class Statistika : Form
+    public partial class Form3 : Form
     {
         private Dictionary&lt;int, Gost&gt; gosti;
-        public Statistika(Dictionary&lt;int, Gost&gt; datiGosti)
+        public Form3(Dictionary&lt;int, Gost&gt; datiGosti)
         {
             InitializeComponent();
             this.gosti = datiGosti;
@@ -1862,7 +1862,7 @@ namespace prodavnica
 
         private void button1_Click(object sender, EventArgs e)
         {
-            UnosForm uf = new UnosForm(stekKorpa);
+            Form2 uf = new Form2(stekKorpa);
             if (uf.ShowDialog() == DialogResult.OK)
             {
                 stekKorpa.Push(uf.NoviArtikal);
@@ -1910,7 +1910,7 @@ namespace prodavnica
                 return;
             }
 
-            StatistikaForm sf = new StatistikaForm(stekKorpa);
+            Form3 sf = new Form3(stekKorpa);
             sf.ShowDialog();
         }
 
@@ -1937,7 +1937,7 @@ namespace prodavnica
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 83 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -1954,11 +1954,11 @@ using System.Windows.Forms;
 
 namespace prodavnica
 {
-    public partial class UnosForm : Form
+    public partial class Form2 : Form
     {
         public Artikal NoviArtikal { get; private set; }
         private Stack&lt;Artikal&gt; postojeciArtikli;
-        public UnosForm(Stack&lt;Artikal&gt; artikli)
+        public Form2(Stack&lt;Artikal&gt; artikli)
         {
             InitializeComponent();
             this.postojeciArtikli = artikli;
@@ -2028,7 +2028,7 @@ namespace prodavnica
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 90 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -2046,10 +2046,10 @@ using System.Windows.Forms.DataVisualization.Charting;
 
 namespace prodavnica
 {
-    public partial class StatistikaForm : Form
+    public partial class Form3 : Form
     {
         private Stack&lt;Artikal&gt; artikli;
-        public StatistikaForm(Stack&lt;Artikal&gt; datiArtikli)
+        public Form3(Stack&lt;Artikal&gt; datiArtikli)
         {
             InitializeComponent();
             this.artikli = datiArtikli;
@@ -2278,7 +2278,7 @@ namespace rezervacije
 
         private void button1_Click(object sender, EventArgs e)
         {
-            UnosForm uf = new UnosForm(stekRezervacija);
+            Form2 uf = new Form2(stekRezervacija);
             if (uf.ShowDialog() == DialogResult.OK)
             {
                 stekRezervacija.Push(uf.NovaKarta);
@@ -2336,7 +2336,7 @@ namespace rezervacije
                 return;
             }
 
-            StatistikaForm sf = new StatistikaForm(stekRezervacija);
+            Form3 sf = new Form3(stekRezervacija);
             sf.ShowDialog();
         }
 
@@ -2353,7 +2353,7 @@ namespace rezervacije
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 85 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -2370,11 +2370,11 @@ using System.Windows.Forms;
 
 namespace rezervacije
 {
-    public partial class UnosForm : Form
+    public partial class Form2 : Form
     {
         public Karta NovaKarta { get; private set; }
         private Stack&lt;Karta&gt; postojeceRezervacije;
-        public UnosForm(Stack&lt;Karta&gt; rezervacije)
+        public Form2(Stack&lt;Karta&gt; rezervacije)
         {
             InitializeComponent();
             this.postojeceRezervacije = rezervacije;
@@ -2446,7 +2446,7 @@ namespace rezervacije
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -2464,10 +2464,10 @@ using System.Windows.Forms.DataVisualization.Charting;
 
 namespace rezervacije
 {
-    public partial class StatistikaForm : Form
+    public partial class Form3 : Form
     {
         private Stack&lt;Karta&gt; karte;
-        public StatistikaForm(Stack&lt;Karta&gt; dateKarte)
+        public Form3(Stack&lt;Karta&gt; dateKarte)
         {
             InitializeComponent();
             this.karte = dateKarte;
