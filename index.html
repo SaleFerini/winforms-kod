@@ -75,6 +75,13 @@
     padding: 7px 14px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; min-width: 98px;
   }
   .kopiraj.ok { background: var(--ok); }
+  .dugmad { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .savet { color: var(--muted); font-size: 13px; }
+  .savet kbd {
+    font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--code-bg); color: var(--text);
+  }
+  @media (max-width: 560px) { .savet { display: none; } }
   pre {
     margin: 0; padding: 14px; background: var(--code-bg); overflow-x: auto;
     max-height: 480px; overflow-y: auto;
@@ -85,7 +92,7 @@
 <body>
 <div class="omot">
   <h1>WinForms kod</h1>
-  <p class="podnaslov">Izaberi projekat, pa klikni „Kopiraj“ pored fajla koji ti treba.</p>
+  <p class="podnaslov">Izaberi projekat, pa klikni „Kopiraj“ pored fajla koji ti treba. Kod ostaje oznacen, pa ako pritisnes <b>Ctrl+C</b> sacuva se i u Win+V istoriji.</p>
   <nav class="tabovi" role="tablist"><button class="tab aktivan" role="tab" aria-selected="true" data-projekat="knjizara">Knjizara</button><button class="tab" role="tab" aria-selected="false" data-projekat="cvecara">Cvecara</button><button class="tab" role="tab" aria-selected="false" data-projekat="restoran">Restoran</button><button class="tab" role="tab" aria-selected="false" data-projekat="hotel">Hotel</button><button class="tab" role="tab" aria-selected="false" data-projekat="prodavnica">Prodavnica</button><button class="tab" role="tab" aria-selected="false" data-projekat="rezervacije">Rezervacije karata</button></nav>
   <section class="projekat" id="p-knjizara"><article class="fajl">
   <header class="fajl-zaglavlje">
@@ -93,7 +100,10 @@
       <span class="fajl-ime">Knjiga.cs</span>
       <span class="fajl-opis">klasa &middot; 55 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -156,7 +166,10 @@ namespace knjizara
       <span class="fajl-ime">Form1.cs</span>
       <span class="fajl-opis">glavna forma &middot; 142 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -306,7 +319,10 @@ namespace knjizara
       <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 81 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -395,7 +411,10 @@ namespace knjizara
       <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 84 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -487,7 +506,10 @@ namespace knjizara
       <span class="fajl-ime">Porudzbina.cs</span>
       <span class="fajl-opis">klasa &middot; 67 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -562,7 +584,10 @@ namespace cvecara
       <span class="fajl-ime">Form1.cs</span>
       <span class="fajl-opis">glavna forma &middot; 143 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -713,7 +738,10 @@ namespace cvecara
       <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 85 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -806,7 +834,10 @@ namespace cvecara
       <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -895,7 +926,10 @@ namespace cvecara
       <span class="fajl-ime">Porudzbina.cs</span>
       <span class="fajl-opis">klasa &middot; 62 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -965,7 +999,10 @@ namespace restoran
       <span class="fajl-ime">Form1.cs</span>
       <span class="fajl-opis">glavna forma &middot; 155 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1128,7 +1165,10 @@ namespace restoran
       <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 91 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1227,7 +1267,10 @@ namespace restoran
       <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1316,7 +1359,10 @@ namespace restoran
       <span class="fajl-ime">Gost.cs</span>
       <span class="fajl-opis">klasa &middot; 65 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1389,7 +1435,10 @@ namespace hotel
       <span class="fajl-ime">Form1.cs</span>
       <span class="fajl-opis">glavna forma &middot; 154 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1551,7 +1600,10 @@ namespace hotel
       <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 77 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1636,7 +1688,10 @@ namespace hotel
       <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 86 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1730,7 +1785,10 @@ namespace hotel
       <span class="fajl-ime">Artikal.cs</span>
       <span class="fajl-opis">klasa &middot; 47 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1785,7 +1843,10 @@ namespace prodavnica
       <span class="fajl-ime">Form1.cs</span>
       <span class="fajl-opis">glavna forma &middot; 147 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -1940,7 +2001,10 @@ namespace prodavnica
       <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 83 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -2031,7 +2095,10 @@ namespace prodavnica
       <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 90 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -2129,7 +2196,10 @@ namespace prodavnica
       <span class="fajl-ime">Karta.cs</span>
       <span class="fajl-opis">klasa &middot; 67 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -2204,7 +2274,10 @@ namespace rezervacije
       <span class="fajl-ime">Form1.cs</span>
       <span class="fajl-opis">glavna forma &middot; 144 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -2356,7 +2429,10 @@ namespace rezervacije
       <span class="fajl-ime">Form2.cs</span>
       <span class="fajl-opis">forma za unos &middot; 85 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -2449,7 +2525,10 @@ namespace rezervacije
       <span class="fajl-ime">Form3.cs</span>
       <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
-    <button class="kopiraj" type="button">Kopiraj</button>
+    <div class="dugmad">
+      <span class="savet" hidden>Za Win+V pritisni <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+      <button class="kopiraj" type="button">Kopiraj</button>
+    </div>
   </header>
   <pre><code>using System;
 using System.Collections.Generic;
@@ -2564,15 +2643,28 @@ namespace rezervacije
     });
   }
 
+  function oznaciKod(code) {
+    var r = document.createRange();
+    r.selectNodeContents(code);
+    var s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  }
+
   document.querySelectorAll('.kopiraj').forEach(function (dugme) {
     dugme.addEventListener('click', function () {
-      var kod = dugme.closest('.fajl').querySelector('code').textContent;
-      kopirajTekst(kod).then(function () {
+      var fajl = dugme.closest('.fajl');
+      var code = fajl.querySelector('code');
+      var savet = fajl.querySelector('.savet');
+      kopirajTekst(code.textContent).then(function () {
         dugme.textContent = 'Kopirano ✓'; dugme.classList.add('ok');
-        setTimeout(function () { dugme.textContent = 'Kopiraj'; dugme.classList.remove('ok'); }, 1500);
       }, function () {
-        dugme.textContent = 'Greska';
-        setTimeout(function () { dugme.textContent = 'Kopiraj'; }, 1500);
+        dugme.textContent = 'Oznaceno';
+      }).then(function () {
+        oznaciKod(code);
+        savet.hidden = false;
+        setTimeout(function () { dugme.textContent = 'Kopiraj'; dugme.classList.remove('ok'); }, 1500);
+        setTimeout(function () { savet.hidden = true; }, 6000);
       });
     });
   });
