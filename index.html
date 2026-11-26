@@ -1324,8 +1324,12 @@ namespace knjizara
 
   function kopirajTekst(tekst) {
     if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(tekst);
+      return navigator.clipboard.writeText(tekst).catch(function () { return kopirajStaro(tekst); });
     }
+    return kopirajStaro(tekst);
+  }
+
+  function kopirajStaro(tekst) {
     return new Promise(function (resolve, reject) {
       var ta = document.createElement('textarea');
       ta.value = tekst; ta.style.position = 'fixed'; ta.style.opacity = '0';
