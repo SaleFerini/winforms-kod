@@ -86,8 +86,1231 @@
 <div class="omot">
   <h1>WinForms kod</h1>
   <p class="podnaslov">Izaberi projekat, pa klikni „Kopiraj“ pored fajla koji ti treba.</p>
-  <nav class="tabovi" role="tablist"><button class="tab aktivan" role="tab" aria-selected="true" data-projekat="hotel">Hotel</button><button class="tab" role="tab" aria-selected="false" data-projekat="prodavnica">Prodavnica</button><button class="tab" role="tab" aria-selected="false" data-projekat="knjizara">Knjizara</button></nav>
-  <section class="projekat" id="p-hotel"><article class="fajl">
+  <nav class="tabovi" role="tablist"><button class="tab aktivan" role="tab" aria-selected="true" data-projekat="knjizara">Knjizara</button><button class="tab" role="tab" aria-selected="false" data-projekat="cvecara">Cvecara</button><button class="tab" role="tab" aria-selected="false" data-projekat="restoran">Restoran</button><button class="tab" role="tab" aria-selected="false" data-projekat="hotel">Hotel</button><button class="tab" role="tab" aria-selected="false" data-projekat="prodavnica">Prodavnica</button><button class="tab" role="tab" aria-selected="false" data-projekat="rezervacije">Rezervacije karata</button></nav>
+  <section class="projekat" id="p-knjizara"><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">Knjiga.cs</span>
+      <span class="fajl-opis">klasa &middot; 55 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace knjizara
+{
+    public class Knjiga
+    {
+        private string nazivKnjige;
+        private string izdavackaKuca;
+        private int brojStranica;
+        private double ukupnaCenaProizvoda;
+
+        public static Dictionary&lt;string, double&gt; cenePoIzdavacu = new Dictionary&lt;string, double&gt;()
+        {
+            { &quot;Nolit&quot;, 2.45 },
+            { &quot;Prometej&quot;, 1.47 },
+            { &quot;Laguna&quot;, 2.08 },
+            { &quot;Danilo Kis&quot;, 1.88 }
+        };
+
+        public static double ukupnaCenaKnjizare = 0;
+
+        public string NazivKnjige { get =&gt; nazivKnjige; set =&gt; nazivKnjige = value; }
+        public string IzdavackaKuca { get =&gt; izdavackaKuca; set =&gt; izdavackaKuca = value; }
+        public int BrojStranica { get =&gt; brojStranica; set =&gt; brojStranica = value; }
+        public double UkupnaCenaProizvoda { get =&gt; ukupnaCenaProizvoda; private set =&gt; ukupnaCenaProizvoda = value; }
+
+        public Knjiga(string nazivKnjige, string izdavackaKuca, int brojStranica)
+        {
+            this.NazivKnjige = nazivKnjige;
+            this.IzdavackaKuca = izdavackaKuca;
+            this.BrojStranica = brojStranica;
+            IzracunajCenu();
+        }
+
+        public void IzracunajCenu()
+        {
+            double cenaStranice = 0;
+            if (cenePoIzdavacu.ContainsKey(izdavackaKuca))
+            {
+                cenaStranice = cenePoIzdavacu[izdavackaKuca];
+            }
+            double osnovna = brojStranica * cenaStranice;
+            ukupnaCenaProizvoda = Math.Round(osnovna, 2);
+        }
+
+        public override string ToString()
+        {
+            return $&quot;Naziv knjige: {NazivKnjige}, izdavacka kuca:{IzdavackaKuca}, broj strana:{BrojStranica}, ukupna cena:{UkupnaCenaProizvoda}&quot;;
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">Form1.cs</span>
+      <span class="fajl-opis">glavna forma &middot; 142 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.IO;
+
+namespace knjizara
+{
+    public partial class Form1 : Form
+    {
+        Queue&lt;Knjiga&gt; redKnjizara = new Queue&lt;Knjiga&gt;();
+        public Form1()
+        {
+            InitializeComponent();
+            UcitajIzFajla();
+            OsveziPrikaz();
+        }
+
+        private void UcitajIzFajla()
+        {
+            string putanja = &quot;Knjiga.txt&quot;;
+            if (File.Exists(putanja))
+            {
+                try
+                {
+                    string[] linije = File.ReadAllLines(putanja);
+                    foreach (string linija in linije)
+                    {
+                        if (string.IsNullOrWhiteSpace(linija)) continue;
+                        string[] delovi = linija.Split(&#39;|&#39;);
+                        if (delovi.Length &gt;= 3)
+                        {
+                            string naziv = delovi[0].Trim();
+                            string izdavac = delovi[1].Trim();
+                            int brojStrana = int.Parse(delovi[2].Trim());
+                            redKnjizara.Enqueue(new Knjiga(naziv, izdavac, brojStrana));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(&quot;Greska pri ucitavanju fajla: &quot; + ex.Message);
+                }
+            }
+            else
+            {
+                MessageBox.Show(&quot;Knjizara je prazna!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void OsveziPrikaz()
+        {
+            richTextBox1.Clear();
+            Knjiga.ukupnaCenaKnjizare = 0;
+
+            foreach (var knjiga in redKnjizara)
+            {
+                richTextBox1.AppendText(knjiga.ToString() + &quot;\n&quot;);
+                Knjiga.ukupnaCenaKnjizare += knjiga.UkupnaCenaProizvoda;
+            }
+
+            richTextBox1.AppendText($&quot;Ukupno:{Knjiga.ukupnaCenaKnjizare:F2}&quot;);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            DodajKnjiguForm df = new DodajKnjiguForm(redKnjizara);
+            if (df.ShowDialog() == DialogResult.OK)
+            {
+                redKnjizara.Enqueue(df.NovaKnjiga);
+                OsveziPrikaz();
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (redKnjizara.Count &gt; 0)
+            {
+                redKnjizara.Dequeue();
+                OsveziPrikaz();
+            }
+            else
+            {
+                MessageBox.Show(&quot;Knjizara je vec prazna!&quot;, &quot;Upozorenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            DialogResult dr = MessageBox.Show(&quot;Da li ste sigurni da zelite da ispraznite knjizaru?&quot;, &quot;Praznjenje knjizare&quot;, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+            if (dr == DialogResult.OK)
+            {
+                redKnjizara.Clear();
+                OsveziPrikaz();
+            }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                List&lt;string&gt; linije = new List&lt;string&gt;();
+                foreach (var knjiga in redKnjizara)
+                {
+                    linije.Add($&quot;{knjiga.NazivKnjige}|{knjiga.IzdavackaKuca}|{knjiga.BrojStranica}&quot;);
+                }
+                File.WriteAllLines(&quot;Knjiga.txt&quot;, linije);
+                MessageBox.Show(&quot;Stanje knjizare je uspesno sacuvano u fajl Knjiga.txt!&quot;, &quot;Uspeh&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(&quot;Greska pri cuvanju fajla: &quot; + ex.Message);
+            }
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            if (redKnjizara.Count == 0)
+            {
+                MessageBox.Show(&quot;Nema knjiga u knjizari za statistiku!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            StatistikaForm sf = new StatistikaForm(redKnjizara);
+            sf.ShowDialog();
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            DialogResult dr = MessageBox.Show($&quot;Ukupna vrednost knjizare je: {Knjiga.ukupnaCenaKnjizare:F2}.\nDa li ste sigurni da zelite da zatvorite program?&quot;, &quot;Kraj programa&quot;, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (dr == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">DodajKnjiguForm.cs</span>
+      <span class="fajl-opis">forma za unos &middot; 81 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace knjizara
+{
+    public partial class DodajKnjiguForm : Form
+    {
+        public Knjiga NovaKnjiga { get; private set; }
+        private Queue&lt;Knjiga&gt; postojeceKnjige;
+        public DodajKnjiguForm(Queue&lt;Knjiga&gt; knjige)
+        {
+            InitializeComponent();
+            this.postojeceKnjige = knjige;
+
+            comboBox1.Items.Clear();
+            foreach (var izdavac in Knjiga.cenePoIzdavacu.Keys)
+            {
+                comboBox1.Items.Add(izdavac);
+            }
+            if (comboBox1.Items.Count &gt; 0)
+                comboBox1.SelectedIndex = 0;
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string naziv = textBox1.Text.Trim();
+                if (naziv.Length &lt; 3)
+                {
+                    throw new Exception(&quot;Naziv knjige mora imati bar tri karaktera!&quot;);
+                }
+
+                foreach (var k in postojeceKnjige)
+                {
+                    if (k.NazivKnjige.Equals(naziv, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new Exception(&quot;Knjiga sa istim nazivom vec postoji u knjizari!&quot;);
+                    }
+                }
+
+                int brojStrana;
+                if (!int.TryParse(textBox2.Text.Trim(), out brojStrana) || brojStrana &lt;= 1)
+                {
+                    throw new Exception(&quot;Broj stranica knjige mora biti validan ceo broj veci od 1!&quot;);
+                }
+
+                string izdavac = comboBox1.SelectedItem.ToString();
+
+                NovaKnjiga = new Knjiga(naziv, izdavac, brojStrana);
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, &quot;Greska pri unosu&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            textBox1.Clear();
+            textBox2.Clear();
+            if (comboBox1.Items.Count &gt; 0)
+                comboBox1.SelectedIndex = 0;
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-opis">statistika &middot; 84 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
+
+namespace knjizara
+{
+    public partial class StatistikaForm : Form
+    {
+        private Queue&lt;Knjiga&gt; knjige;
+        public StatistikaForm(Queue&lt;Knjiga&gt; datiKnjige)
+        {
+            InitializeComponent();
+            this.knjige = datiKnjige;
+
+            foreach (var k in knjige)
+            {
+                checkedListBox1.Items.Add(k.NazivKnjige, true);
+            }
+
+            radioButton1.Checked = true;
+            OsveziGrafikon();
+        }
+
+        private void OsveziGrafikon()
+        {
+            chart1.Series.Clear();
+
+            Series serija = new Series(&quot;Series1&quot;);
+            serija.ChartType = SeriesChartType.Line;
+            serija.Legend = &quot;Legend1&quot;;
+
+            foreach (var item in checkedListBox1.CheckedItems)
+            {
+                string naziv = item.ToString();
+                foreach (var k in knjige)
+                {
+                    if (k.NazivKnjige == naziv)
+                    {
+                        double vrednost = radioButton1.Checked ? k.BrojStranica : k.UkupnaCenaProizvoda;
+                        serija.Points.AddXY(naziv, vrednost);
+                    }
+                }
+            }
+
+            chart1.Series.Add(serija);
+            chart1.Legends.Clear();
+            chart1.Legends.Add(new Legend(&quot;Legend1&quot;));
+        }
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void radioButton1_CheckedChanged(object sender, EventArgs e)
+        {
+            OsveziGrafikon();
+        }
+
+        private void radioButton2_CheckedChanged(object sender, EventArgs e)
+        {
+            OsveziGrafikon();
+        }
+
+        private void chart1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void checkedListBox1_ItemCheck(object sender, ItemCheckEventArgs e)
+        {
+            if (this.IsHandleCreated)
+            {
+                this.BeginInvoke(new Action(() =&gt; OsveziGrafikon()));
+            }
+        }
+    }
+}</code></pre>
+</article></section><section class="projekat" id="p-cvecara" hidden><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">Porudzbina.cs</span>
+      <span class="fajl-opis">klasa &middot; 67 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace cvecara
+{
+    public class Porudzbina
+    {
+        private string prezime;
+        private string nazivCveta;
+        private int brojCvetova;
+        private string nacinPlacanja;
+        private double cena;
+
+        public static Dictionary&lt;string, double&gt; cenaCveta = new Dictionary&lt;string, double&gt;()
+        {
+            { &quot;ruza&quot;, 250 },
+            { &quot;lala&quot;, 120 },
+            { &quot;karanfil&quot;, 90 },
+            { &quot;gladiola&quot;, 180 }
+        };
+
+        public static double ukupnaCena = 0;
+
+        public string Prezime { get =&gt; prezime; set =&gt; prezime = value; }
+        public string NazivCveta { get =&gt; nazivCveta; set =&gt; nazivCveta = value; }
+        public int BrojCvetova { get =&gt; brojCvetova; set =&gt; brojCvetova = value; }
+        public string NacinPlacanja { get =&gt; nacinPlacanja; set =&gt; nacinPlacanja = value; }
+        public double Cena { get =&gt; cena; set =&gt; cena = value; }
+
+        public Porudzbina(string prezime, string nazivCveta, int brojCvetova, string nacinPlacanja)
+        {
+            this.Prezime = prezime;
+            this.NazivCveta = nazivCveta;
+            this.BrojCvetova = brojCvetova;
+            this.NacinPlacanja = nacinPlacanja;
+            IzracunajCenu();
+        }
+
+        public void IzracunajCenu()
+        {
+            if (cenaCveta.ContainsKey(nazivCveta))
+            {
+                double osnovnaCena = cenaCveta[nazivCveta] * brojCvetova;
+
+                if (nacinPlacanja == &quot;kes&quot;)
+                {
+                    osnovnaCena *= 0.95;
+                }
+
+                if (brojCvetova &gt; 5)
+                {
+                    osnovnaCena *= 0.9;
+                }
+
+                this.cena = Math.Round(osnovnaCena, 2);
+            }
+        }
+
+        public override string ToString()
+        {
+            return $&quot;Osoba: {Prezime}  vrsta cveca:{NazivCveta} broj cvetova:{BrojCvetova}  nacin placanja: {NacinPlacanja} cena rezervacije:{Cena}&quot;;
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">Form1.cs</span>
+      <span class="fajl-opis">glavna forma &middot; 143 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.IO;
+
+namespace cvecara
+{
+    public partial class Form1 : Form
+    {
+        Queue&lt;Porudzbina&gt; redCvecara = new Queue&lt;Porudzbina&gt;();
+        public Form1()
+        {
+            InitializeComponent();
+            UcitajIzFajla();
+            OsveziPrikaz();
+        }
+
+        private void UcitajIzFajla()
+        {
+            string putanja = &quot;Porudzbine.txt&quot;;
+            if (File.Exists(putanja))
+            {
+                try
+                {
+                    string[] linije = File.ReadAllLines(putanja);
+                    foreach (string linija in linije)
+                    {
+                        if (string.IsNullOrWhiteSpace(linija)) continue;
+                        string[] delovi = linija.Split(&#39;|&#39;);
+                        if (delovi.Length &gt;= 4)
+                        {
+                            string prezime = delovi[0].Trim();
+                            string cvet = delovi[1].Trim();
+                            int brojCvetova = int.Parse(delovi[2].Trim());
+                            string nacinPlacanja = delovi[3].Trim();
+                            redCvecara.Enqueue(new Porudzbina(prezime, cvet, brojCvetova, nacinPlacanja));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(&quot;Greska pri ucitavanju fajla: &quot; + ex.Message);
+                }
+            }
+            else
+            {
+                MessageBox.Show(&quot;Cvecara je prazna!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void OsveziPrikaz()
+        {
+            richTextBox1.Clear();
+            Porudzbina.ukupnaCena = 0;
+
+            foreach (var porudzbina in redCvecara)
+            {
+                richTextBox1.AppendText(porudzbina.ToString() + &quot;\n&quot;);
+                Porudzbina.ukupnaCena += porudzbina.Cena;
+            }
+
+            richTextBox1.AppendText($&quot;Ukupno:{Porudzbina.ukupnaCena:F2}&quot;);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            UnosForm uf = new UnosForm(redCvecara);
+            if (uf.ShowDialog() == DialogResult.OK)
+            {
+                redCvecara.Enqueue(uf.NovaPorudzbina);
+                OsveziPrikaz();
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (redCvecara.Count &gt; 0)
+            {
+                redCvecara.Dequeue();
+                OsveziPrikaz();
+            }
+            else
+            {
+                MessageBox.Show(&quot;Cvecara je vec prazna!&quot;, &quot;Upozorenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            DialogResult dr = MessageBox.Show(&quot;Da li ste sigurni da zelite da ispraznite cvecaru?&quot;, &quot;Praznjenje cvecare&quot;, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+            if (dr == DialogResult.OK)
+            {
+                redCvecara.Clear();
+                OsveziPrikaz();
+            }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                List&lt;string&gt; linije = new List&lt;string&gt;();
+                foreach (var porudzbina in redCvecara)
+                {
+                    linije.Add($&quot;{porudzbina.Prezime}|{porudzbina.NazivCveta}|{porudzbina.BrojCvetova}|{porudzbina.NacinPlacanja}&quot;);
+                }
+                File.WriteAllLines(&quot;Porudzbine.txt&quot;, linije);
+                MessageBox.Show(&quot;Stanje cvecare je uspesno sacuvano u fajl Porudzbine.txt!&quot;, &quot;Uspeh&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(&quot;Greska pri cuvanju fajla: &quot; + ex.Message);
+            }
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            if (redCvecara.Count == 0)
+            {
+                MessageBox.Show(&quot;Nema porudzbina za statistiku!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            StatistikaForm sf = new StatistikaForm(redCvecara);
+            sf.ShowDialog();
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            DialogResult dr = MessageBox.Show($&quot;Ukupna vrednost porudzbina je: {Porudzbina.ukupnaCena:F2}.\nDa li ste sigurni da zelite da zatvorite program?&quot;, &quot;Kraj programa&quot;, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (dr == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-opis">forma za unos &middot; 85 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace cvecara
+{
+    public partial class UnosForm : Form
+    {
+        public Porudzbina NovaPorudzbina { get; private set; }
+        private Queue&lt;Porudzbina&gt; postojecePorudzbine;
+        public UnosForm(Queue&lt;Porudzbina&gt; porudzbine)
+        {
+            InitializeComponent();
+            this.postojecePorudzbine = porudzbine;
+
+            foreach (var cvet in Porudzbina.cenaCveta.Keys)
+            {
+                comboBox1.Items.Add(cvet);
+            }
+            comboBox1.SelectedIndex = 0;
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string prezime = textBox1.Text.Trim();
+                if (prezime.Length &lt; 2)
+                {
+                    throw new Exception(&quot;Prezime mora imati bar dva karaktera!&quot;);
+                }
+
+                foreach (var p in postojecePorudzbine)
+                {
+                    if (p.Prezime.Equals(prezime, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new Exception(&quot;Porudzbina na to prezime vec postoji!&quot;);
+                    }
+                }
+
+                int brojCvetova;
+                if (!int.TryParse(textBox2.Text.Trim(), out brojCvetova) || brojCvetova &lt;= 0)
+                {
+                    throw new Exception(&quot;Broj cvetova mora biti ceo broj veci od nule!&quot;);
+                }
+
+                string cvet = comboBox1.SelectedItem.ToString();
+
+                string nacinPlacanja = &quot;kes&quot;;
+                if (radioButton2.Checked)
+                {
+                    nacinPlacanja = &quot;kartica&quot;;
+                }
+
+                NovaPorudzbina = new Porudzbina(prezime, cvet, brojCvetova, nacinPlacanja);
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, &quot;Greska pri unosu&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            textBox1.Clear();
+            textBox2.Clear();
+            comboBox1.SelectedIndex = 0;
+            radioButton1.Checked = true;
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-opis">statistika &middot; 81 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
+
+namespace cvecara
+{
+    public partial class StatistikaForm : Form
+    {
+        private Queue&lt;Porudzbina&gt; porudzbine;
+        public StatistikaForm(Queue&lt;Porudzbina&gt; datePorudzbine)
+        {
+            InitializeComponent();
+            this.porudzbine = datePorudzbine;
+
+            foreach (var p in porudzbine)
+            {
+                checkedListBox1.Items.Add(p.Prezime, true);
+            }
+
+            radioButton1.Checked = true;
+            OsveziGrafikon();
+        }
+
+        private void OsveziGrafikon()
+        {
+            chart1.Series.Clear();
+
+            Series serija = new Series(&quot;Series1&quot;);
+            serija.ChartType = SeriesChartType.Line;
+            serija.IsValueShownAsLabel = true;
+            serija.Legend = &quot;Legend1&quot;;
+
+            foreach (var item in checkedListBox1.CheckedItems)
+            {
+                string prezime = item.ToString();
+                foreach (var p in porudzbine)
+                {
+                    if (p.Prezime == prezime)
+                    {
+                        double vrednost = radioButton1.Checked ? p.BrojCvetova : p.Cena;
+                        serija.Points.AddXY(prezime, vrednost);
+                    }
+                }
+            }
+
+            chart1.Series.Add(serija);
+            chart1.Legends.Clear();
+            chart1.Legends.Add(new Legend(&quot;Legend1&quot;));
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void radioButton1_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioButton1.Checked) OsveziGrafikon();
+        }
+
+        private void radioButton2_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioButton2.Checked) OsveziGrafikon();
+        }
+
+        private void checkedListBox1_ItemCheck(object sender, ItemCheckEventArgs e)
+        {
+            if (this.IsHandleCreated)
+            {
+                this.BeginInvoke(new Action(() =&gt; OsveziGrafikon()));
+            }
+        }
+    }
+}</code></pre>
+</article></section><section class="projekat" id="p-restoran" hidden><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">Porudzbina.cs</span>
+      <span class="fajl-opis">klasa &middot; 62 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace restoran
+{
+    public class Porudzbina
+    {
+        private string nazivPorudzbine;
+        private int brojObroka;
+        private string nacinPlacanja;
+        private string nazivObroka;
+        private double cena;
+
+        public static Dictionary&lt;string, double&gt; ponuda = new Dictionary&lt;string, double&gt;()
+        {
+            { &quot;pica&quot;, 900 },
+            { &quot;pljeskavica&quot;, 750 },
+            { &quot;cevapi&quot;, 800 },
+            { &quot;riblja corba&quot;, 650 }
+        };
+
+        public static double ukupnaCena = 0;
+
+        public string NazivPorudzbine { get =&gt; nazivPorudzbine; set =&gt; nazivPorudzbine = value; }
+        public int BrojObroka { get =&gt; brojObroka; set =&gt; brojObroka = value; }
+        public string NacinPlacanja { get =&gt; nacinPlacanja; set =&gt; nacinPlacanja = value; }
+        public string NazivObroka { get =&gt; nazivObroka; set =&gt; nazivObroka = value; }
+        public double Cena { get =&gt; cena; set =&gt; cena = value; }
+
+        public Porudzbina(string nazivPorudzbine, int brojObroka, string nacinPlacanja, string nazivObroka)
+        {
+            this.NazivPorudzbine = nazivPorudzbine;
+            this.BrojObroka = brojObroka;
+            this.NacinPlacanja = nacinPlacanja;
+            this.NazivObroka = nazivObroka;
+            IzracunajCenu();
+        }
+
+        public void IzracunajCenu()
+        {
+            if (ponuda.ContainsKey(nazivObroka))
+            {
+                double osnovnaCena = brojObroka * ponuda[nazivObroka];
+
+                if (nacinPlacanja == &quot;kes&quot;)
+                {
+                    osnovnaCena *= 0.8;
+                }
+
+                this.cena = Math.Round(osnovnaCena, 2);
+            }
+        }
+
+        public override string ToString()
+        {
+            return $&quot;Naziv porudzbine: {NazivPorudzbine} broj obroka:{BrojObroka}  nacin placanja: {NacinPlacanja} naziv obroka: {NazivObroka} cena porudzbine:{Cena}&quot;;
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">Form1.cs</span>
+      <span class="fajl-opis">glavna forma &middot; 155 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.IO;
+
+namespace restoran
+{
+    public partial class Form1 : Form
+    {
+        Dictionary&lt;int, Porudzbina&gt; recnikPorudzbina = new Dictionary&lt;int, Porudzbina&gt;();
+        public Form1()
+        {
+            InitializeComponent();
+            UcitajIzFajla();
+            OsveziPrikaz();
+        }
+
+        private void UcitajIzFajla()
+        {
+            string putanja = &quot;Porudzbine.txt&quot;;
+            if (File.Exists(putanja))
+            {
+                try
+                {
+                    string[] linije = File.ReadAllLines(putanja);
+                    foreach (string linija in linije)
+                    {
+                        if (string.IsNullOrWhiteSpace(linija)) continue;
+                        string[] delovi = linija.Split(&#39;|&#39;);
+                        if (delovi.Length &gt;= 5)
+                        {
+                            int broj = int.Parse(delovi[0].Trim());
+                            string naziv = delovi[1].Trim();
+                            int brojObroka = int.Parse(delovi[2].Trim());
+                            string nacinPlacanja = delovi[3].Trim();
+                            string jelo = delovi[4].Trim();
+
+                            if (!recnikPorudzbina.ContainsKey(broj))
+                            {
+                                recnikPorudzbina.Add(broj, new Porudzbina(naziv, brojObroka, nacinPlacanja, jelo));
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(&quot;Greska pri ucitavanju fajla: &quot; + ex.Message);
+                }
+            }
+            else
+            {
+                MessageBox.Show(&quot;Restoran nema porudzbina!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void OsveziPrikaz()
+        {
+            richTextBox1.Clear();
+            Porudzbina.ukupnaCena = 0;
+
+            foreach (KeyValuePair&lt;int, Porudzbina&gt; kvp in recnikPorudzbina)
+            {
+                richTextBox1.AppendText($&quot;{kvp.Key}. {kvp.Value}\n&quot;);
+                Porudzbina.ukupnaCena += kvp.Value.Cena;
+            }
+
+            richTextBox1.AppendText($&quot;Ukupno:{Porudzbina.ukupnaCena:F2}&quot;);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            UnosForm uf = new UnosForm(recnikPorudzbina);
+            if (uf.ShowDialog() == DialogResult.OK)
+            {
+                recnikPorudzbina.Add(uf.BrojPorudzbine, uf.NovaPorudzbina);
+                OsveziPrikaz();
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            int broj;
+            if (!int.TryParse(textBox1.Text.Trim(), out broj))
+            {
+                MessageBox.Show(&quot;Unesite broj porudzbine koju zelite da obrisete!&quot;, &quot;Upozorenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!recnikPorudzbina.ContainsKey(broj))
+            {
+                MessageBox.Show(&quot;Ne postoji porudzbina sa brojem &quot; + broj + &quot;!&quot;, &quot;Upozorenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            recnikPorudzbina.Remove(broj);
+            textBox1.Clear();
+            OsveziPrikaz();
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            DialogResult dr = MessageBox.Show(&quot;Da li ste sigurni da zelite da obrisete sve porudzbine?&quot;, &quot;Brisanje porudzbina&quot;, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+            if (dr == DialogResult.OK)
+            {
+                recnikPorudzbina.Clear();
+                OsveziPrikaz();
+            }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                List&lt;string&gt; linije = new List&lt;string&gt;();
+                foreach (var kvp in recnikPorudzbina)
+                {
+                    linije.Add($&quot;{kvp.Key}|{kvp.Value.NazivPorudzbine}|{kvp.Value.BrojObroka}|{kvp.Value.NacinPlacanja}|{kvp.Value.NazivObroka}&quot;);
+                }
+                File.WriteAllLines(&quot;Porudzbine.txt&quot;, linije);
+                MessageBox.Show(&quot;Porudzbine su uspesno sacuvane u fajl Porudzbine.txt!&quot;, &quot;Uspeh&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(&quot;Greska pri cuvanju fajla: &quot; + ex.Message);
+            }
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            if (recnikPorudzbina.Count == 0)
+            {
+                MessageBox.Show(&quot;Nema porudzbina za statistiku!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            StatistikaForm sf = new StatistikaForm(recnikPorudzbina);
+            sf.ShowDialog();
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            DialogResult dr = MessageBox.Show($&quot;Ukupna vrednost porudzbina je: {Porudzbina.ukupnaCena:F2}.\nDa li ste sigurni da zelite da zatvorite program?&quot;, &quot;Kraj programa&quot;, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (dr == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">UnosForm.cs</span>
+      <span class="fajl-opis">forma za unos &middot; 91 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace restoran
+{
+    public partial class UnosForm : Form
+    {
+        public int BrojPorudzbine { get; private set; }
+        public Porudzbina NovaPorudzbina { get; private set; }
+        private Dictionary&lt;int, Porudzbina&gt; postojecePorudzbine;
+        public UnosForm(Dictionary&lt;int, Porudzbina&gt; porudzbine)
+        {
+            InitializeComponent();
+            this.postojecePorudzbine = porudzbine;
+
+            foreach (var jelo in Porudzbina.ponuda.Keys)
+            {
+                comboBox1.Items.Add(jelo);
+            }
+            comboBox1.SelectedIndex = 0;
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int broj;
+                if (!int.TryParse(textBox1.Text.Trim(), out broj) || broj &lt;= 0)
+                {
+                    throw new Exception(&quot;Broj porudzbine mora biti ceo broj veci od nule!&quot;);
+                }
+
+                if (postojecePorudzbine.ContainsKey(broj))
+                {
+                    throw new Exception(&quot;Porudzbina sa tim brojem vec postoji!&quot;);
+                }
+
+                string naziv = textBox2.Text.Trim();
+                if (naziv.Length &lt; 3)
+                {
+                    throw new Exception(&quot;Naziv porudzbine mora imati bar tri karaktera!&quot;);
+                }
+
+                int brojObroka;
+                if (!int.TryParse(textBox3.Text.Trim(), out brojObroka) || brojObroka &lt;= 0)
+                {
+                    throw new Exception(&quot;Broj obroka mora biti ceo broj veci od nule!&quot;);
+                }
+
+                string jelo = comboBox1.SelectedItem.ToString();
+
+                string nacinPlacanja = &quot;kes&quot;;
+                if (radioButton2.Checked)
+                {
+                    nacinPlacanja = &quot;kartica&quot;;
+                }
+
+                BrojPorudzbine = broj;
+                NovaPorudzbina = new Porudzbina(naziv, brojObroka, nacinPlacanja, jelo);
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, &quot;Greska pri unosu&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            textBox1.Clear();
+            textBox2.Clear();
+            textBox3.Clear();
+            comboBox1.SelectedIndex = 0;
+            radioButton1.Checked = true;
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
+    }
+}</code></pre>
+</article><article class="fajl">
+  <header class="fajl-zaglavlje">
+    <div>
+      <span class="fajl-ime">StatistikaForm.cs</span>
+      <span class="fajl-opis">statistika &middot; 81 redova</span>
+    </div>
+    <button class="kopiraj" type="button">Kopiraj</button>
+  </header>
+  <pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
+
+namespace restoran
+{
+    public partial class StatistikaForm : Form
+    {
+        private Dictionary&lt;int, Porudzbina&gt; porudzbine;
+        public StatistikaForm(Dictionary&lt;int, Porudzbina&gt; datePorudzbine)
+        {
+            InitializeComponent();
+            this.porudzbine = datePorudzbine;
+
+            foreach (var kvp in porudzbine)
+            {
+                checkedListBox1.Items.Add($&quot;{kvp.Key}. {kvp.Value.NazivPorudzbine}&quot;, true);
+            }
+
+            radioButton1.Checked = true;
+            OsveziGrafikon();
+        }
+
+        private void OsveziGrafikon()
+        {
+            chart1.Series.Clear();
+
+            Series serija = new Series(&quot;Series1&quot;);
+            serija.ChartType = SeriesChartType.Line;
+            serija.IsValueShownAsLabel = true;
+            serija.Legend = &quot;Legend1&quot;;
+
+            foreach (var item in checkedListBox1.CheckedItems)
+            {
+                string oznaka = item.ToString();
+                foreach (var kvp in porudzbine)
+                {
+                    if ($&quot;{kvp.Key}. {kvp.Value.NazivPorudzbine}&quot; == oznaka)
+                    {
+                        double vrednost = radioButton1.Checked ? kvp.Value.BrojObroka : kvp.Value.Cena;
+                        serija.Points.AddXY(oznaka, vrednost);
+                    }
+                }
+            }
+
+            chart1.Series.Add(serija);
+            chart1.Legends.Clear();
+            chart1.Legends.Add(new Legend(&quot;Legend1&quot;));
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void radioButton1_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioButton1.Checked) OsveziGrafikon();
+        }
+
+        private void radioButton2_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioButton2.Checked) OsveziGrafikon();
+        }
+
+        private void checkedListBox1_ItemCheck(object sender, ItemCheckEventArgs e)
+        {
+            if (this.IsHandleCreated)
+            {
+                this.BeginInvoke(new Action(() =&gt; OsveziGrafikon()));
+            }
+        }
+    }
+}</code></pre>
+</article></section><section class="projekat" id="p-hotel" hidden><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
       <span class="fajl-ime">Gost.cs</span>
@@ -505,7 +1728,7 @@ namespace hotel
   <header class="fajl-zaglavlje">
     <div>
       <span class="fajl-ime">Artikal.cs</span>
-      <span class="fajl-opis">klasa &middot; 49 redova</span>
+      <span class="fajl-opis">klasa &middot; 47 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
   </header>
@@ -524,7 +1747,6 @@ namespace prodavnica
         private double cenaJednogProizvoda;
         private double ukupnaCenaProizvoda;
 
-        // Staticni podatak za ukupnu cenu cele korpe
         public static double ukupnaCenaKorpe = 0;
 
         public string NazivProizvoda { get =&gt; nazivProizvoda; set =&gt; nazivProizvoda = value; }
@@ -543,7 +1765,6 @@ namespace prodavnica
         public void IzracunajCenu()
         {
             double osnovna = brojProizvoda * cenaJednogProizvoda;
-            // Popust 20% ako je kolicina veca od 4
             if (brojProizvoda &gt; 4)
             {
                 osnovna *= 0.8;
@@ -562,7 +1783,7 @@ namespace prodavnica
   <header class="fajl-zaglavlje">
     <div>
       <span class="fajl-ime">Form1.cs</span>
-      <span class="fajl-opis">glavna forma &middot; 148 redova</span>
+      <span class="fajl-opis">glavna forma &middot; 147 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
   </header>
@@ -609,7 +1830,6 @@ namespace prodavnica
                             ucitani.Add(new Artikal(naziv, kolicina, cena));
                         }
                     }
-                    // Obrnuti redosled zbog steka (LIFO princip)
                     for (int i = ucitani.Count - 1; i &gt;= 0; i--)
                     {
                         stekKorpa.Push(ucitani[i]);
@@ -718,7 +1938,7 @@ namespace prodavnica
   <header class="fajl-zaglavlje">
     <div>
       <span class="fajl-ime">UnosForm.cs</span>
-      <span class="fajl-opis">forma za unos &middot; 87 redova</span>
+      <span class="fajl-opis">forma za unos &middot; 83 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
   </header>
@@ -755,14 +1975,12 @@ namespace prodavnica
         {
             try
             {
-                // 1. Provera naziva (bar 3 karaktera)
                 string naziv = textBox1.Text.Trim();
                 if (naziv.Length &lt; 3)
                 {
                     throw new Exception(&quot;Naziv proizvoda mora imati bar tri karaktera!&quot;);
                 }
 
-                // 2. Provera da li vec postoji artikal sa istim nazivom
                 foreach (var a in postojeciArtikli)
                 {
                     if (a.NazivProizvoda.Equals(naziv, StringComparison.OrdinalIgnoreCase))
@@ -771,14 +1989,12 @@ namespace prodavnica
                     }
                 }
 
-                // 3. Provera cene (pozitivan realan broj)
                 double cena;
                 if (!double.TryParse(textBox2.Text.Trim(), out cena) || cena &lt;= 0)
                 {
                     throw new Exception(&quot;Cena proizvoda mora biti pozitivan realan broj!&quot;);
                 }
 
-                // 4. Provera kolicine (veca od 1)
                 int kolicina = (int)numericUpDown1.Value;
                 if (kolicina &lt;= 1)
                 {
@@ -907,11 +2123,11 @@ namespace prodavnica
         }
     }
 }</code></pre>
-</article></section><section class="projekat" id="p-knjizara" hidden><article class="fajl">
+</article></section><section class="projekat" id="p-rezervacije" hidden><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">Knjiga.cs</span>
-      <span class="fajl-opis">klasa &middot; 57 redova</span>
+      <span class="fajl-ime">Karta.cs</span>
+      <span class="fajl-opis">klasa &middot; 67 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
   </header>
@@ -921,54 +2137,64 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace knjizara
+namespace rezervacije
 {
-    public class Knjiga
+    public class Karta
     {
-        private string nazivKnjige;
-        private string izdavackaKuca;
-        private int brojStranica;
-        private double ukupnaCenaProizvoda;
+        private string prezime;
+        private int brojKarata;
+        private string nacinPlacanja;
+        private string vrstaPrevoza;
+        private double cena;
 
-        // Predefinisani recnik sa cenama stranice po izdavackim kucama
-        public static Dictionary&lt;string, double&gt; cenePoIzdavacu = new Dictionary&lt;string, double&gt;()
+        public static Dictionary&lt;string, double&gt; cenePrevoza = new Dictionary&lt;string, double&gt;()
         {
-            { &quot;Nolit&quot;, 2.45 },
-            { &quot;Prometej&quot;, 1.47 },
-            { &quot;Laguna&quot;, 2.08 },
-            { &quot;Danilo Kis&quot;, 1.88 }
+            { &quot;avion&quot;, 12000 },
+            { &quot;autobus&quot;, 1500 },
+            { &quot;voz&quot;, 1200 },
+            { &quot;brod&quot;, 3500 }
         };
 
-        // Staticni podatak za ukupnu cenu svih knjiga u knjizari
-        public static double ukupnaCenaKnjizare = 0;
+        public static double ukupnaCena = 0;
 
-        public string NazivKnjige { get =&gt; nazivKnjige; set =&gt; nazivKnjige = value; }
-        public string IzdavackaKuca { get =&gt; izdavackaKuca; set =&gt; izdavackaKuca = value; }
-        public int BrojStranica { get =&gt; brojStranica; set =&gt; brojStranica = value; }
-        public double UkupnaCenaProizvoda { get =&gt; ukupnaCenaProizvoda; private set =&gt; ukupnaCenaProizvoda = value; }
+        public string Prezime { get =&gt; prezime; set =&gt; prezime = value; }
+        public int BrojKarata { get =&gt; brojKarata; set =&gt; brojKarata = value; }
+        public string NacinPlacanja { get =&gt; nacinPlacanja; set =&gt; nacinPlacanja = value; }
+        public string VrstaPrevoza { get =&gt; vrstaPrevoza; set =&gt; vrstaPrevoza = value; }
+        public double Cena { get =&gt; cena; set =&gt; cena = value; }
 
-        public Knjiga(string nazivKnjige, string izdavackaKuca, int brojStranica)
+        public Karta(string prezime, int brojKarata, string nacinPlacanja, string vrstaPrevoza)
         {
-            this.NazivKnjige = nazivKnjige;
-            this.IzdavackaKuca = izdavackaKuca;
-            this.BrojStranica = brojStranica;
+            this.Prezime = prezime;
+            this.BrojKarata = brojKarata;
+            this.NacinPlacanja = nacinPlacanja;
+            this.VrstaPrevoza = vrstaPrevoza;
             IzracunajCenu();
         }
 
         public void IzracunajCenu()
         {
-            double cenaStranice = 0;
-            if (cenePoIzdavacu.ContainsKey(izdavackaKuca))
+            if (cenePrevoza.ContainsKey(vrstaPrevoza))
             {
-                cenaStranice = cenePoIzdavacu[izdavackaKuca];
+                double osnovnaCena = cenePrevoza[vrstaPrevoza] * brojKarata;
+
+                if (nacinPlacanja == &quot;kes&quot;)
+                {
+                    osnovnaCena *= 0.95;
+                }
+
+                if (brojKarata &gt; 5)
+                {
+                    osnovnaCena *= 0.9;
+                }
+
+                this.cena = Math.Round(osnovnaCena, 2);
             }
-            double osnovna = brojStranica * cenaStranice;
-            ukupnaCenaProizvoda = Math.Round(osnovna, 2);
         }
 
         public override string ToString()
         {
-            return $&quot;Naziv knjige: {NazivKnjige}, izdavacka kuca:{IzdavackaKuca}, broj strana:{BrojStranica}, ukupna cena:{UkupnaCenaProizvoda}&quot;;
+            return $&quot;Osoba: {Prezime} broj karata:{BrojKarata}  nacin placanja: {NacinPlacanja} vrstaPrevoza: {VrstaPrevoza} cena rezervacije:{Cena}&quot;;
         }
     }
 }</code></pre>
@@ -976,7 +2202,7 @@ namespace knjizara
   <header class="fajl-zaglavlje">
     <div>
       <span class="fajl-ime">Form1.cs</span>
-      <span class="fajl-opis">glavna forma &middot; 142 redova</span>
+      <span class="fajl-opis">glavna forma &middot; 144 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
   </header>
@@ -991,11 +2217,11 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
 
-namespace knjizara
+namespace rezervacije
 {
     public partial class Form1 : Form
     {
-        Queue&lt;Knjiga&gt; redKnjizara = new Queue&lt;Knjiga&gt;();
+        Stack&lt;Karta&gt; stekRezervacija = new Stack&lt;Karta&gt;();
         public Form1()
         {
             InitializeComponent();
@@ -1005,7 +2231,7 @@ namespace knjizara
 
         private void UcitajIzFajla()
         {
-            string putanja = &quot;Knjiga.txt&quot;;
+            string putanja = &quot;Rezervacije.txt&quot;;
             if (File.Exists(putanja))
             {
                 try
@@ -1015,12 +2241,13 @@ namespace knjizara
                     {
                         if (string.IsNullOrWhiteSpace(linija)) continue;
                         string[] delovi = linija.Split(&#39;|&#39;);
-                        if (delovi.Length &gt;= 3)
+                        if (delovi.Length &gt;= 4)
                         {
-                            string naziv = delovi[0].Trim();
-                            string izdavac = delovi[1].Trim();
-                            int brojStrana = int.Parse(delovi[2].Trim());
-                            redKnjizara.Enqueue(new Knjiga(naziv, izdavac, brojStrana));
+                            string prezime = delovi[0].Trim();
+                            int brojKarata = int.Parse(delovi[1].Trim());
+                            string nacinPlacanja = delovi[2].Trim();
+                            string prevoz = delovi[3].Trim();
+                            stekRezervacija.Push(new Karta(prezime, brojKarata, nacinPlacanja, prevoz));
                         }
                     }
                 }
@@ -1031,53 +2258,53 @@ namespace knjizara
             }
             else
             {
-                MessageBox.Show(&quot;Knjizara je prazna!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(&quot;Nema rezervacija!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
         private void OsveziPrikaz()
         {
             richTextBox1.Clear();
-            Knjiga.ukupnaCenaKnjizare = 0;
+            Karta.ukupnaCena = 0;
 
-            foreach (var knjiga in redKnjizara)
+            foreach (var karta in stekRezervacija)
             {
-                richTextBox1.AppendText(knjiga.ToString() + &quot;\n&quot;);
-                Knjiga.ukupnaCenaKnjizare += knjiga.UkupnaCenaProizvoda;
+                richTextBox1.AppendText(karta.ToString() + &quot;\n&quot;);
+                Karta.ukupnaCena += karta.Cena;
             }
 
-            richTextBox1.AppendText($&quot;Ukupno:{Knjiga.ukupnaCenaKnjizare:F2}&quot;);
+            richTextBox1.AppendText($&quot;Ukupno:{Karta.ukupnaCena:F2}&quot;);
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-            DodajKnjiguForm df = new DodajKnjiguForm(redKnjizara);
-            if (df.ShowDialog() == DialogResult.OK)
+            UnosForm uf = new UnosForm(stekRezervacija);
+            if (uf.ShowDialog() == DialogResult.OK)
             {
-                redKnjizara.Enqueue(df.NovaKnjiga);
+                stekRezervacija.Push(uf.NovaKarta);
                 OsveziPrikaz();
             }
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            if (redKnjizara.Count &gt; 0)
+            if (stekRezervacija.Count &gt; 0)
             {
-                redKnjizara.Dequeue();
+                stekRezervacija.Pop();
                 OsveziPrikaz();
             }
             else
             {
-                MessageBox.Show(&quot;Knjizara je vec prazna!&quot;, &quot;Upozorenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(&quot;Nema rezervacija za storniranje!&quot;, &quot;Upozorenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
-            DialogResult dr = MessageBox.Show(&quot;Da li ste sigurni da zelite da ispraznite knjizaru?&quot;, &quot;Praznjenje knjizare&quot;, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+            DialogResult dr = MessageBox.Show(&quot;Da li ste sigurni da zelite da obrisete sve rezervacije?&quot;, &quot;Brisanje rezervacija&quot;, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
             if (dr == DialogResult.OK)
             {
-                redKnjizara.Clear();
+                stekRezervacija.Clear();
                 OsveziPrikaz();
             }
         }
@@ -1087,12 +2314,13 @@ namespace knjizara
             try
             {
                 List&lt;string&gt; linije = new List&lt;string&gt;();
-                foreach (var knjiga in redKnjizara)
+                Karta[] niz = stekRezervacija.ToArray();
+                for (int i = niz.Length - 1; i &gt;= 0; i--)
                 {
-                    linije.Add($&quot;{knjiga.NazivKnjige}|{knjiga.IzdavackaKuca}|{knjiga.BrojStranica}&quot;);
+                    linije.Add($&quot;{niz[i].Prezime}|{niz[i].BrojKarata}|{niz[i].NacinPlacanja}|{niz[i].VrstaPrevoza}&quot;);
                 }
-                File.WriteAllLines(&quot;Knjiga.txt&quot;, linije);
-                MessageBox.Show(&quot;Stanje knjizare je uspesno sacuvano u fajl Knjiga.txt!&quot;, &quot;Uspeh&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                File.WriteAllLines(&quot;Rezervacije.txt&quot;, linije);
+                MessageBox.Show(&quot;Rezervacije su uspesno sacuvane u fajl Rezervacije.txt!&quot;, &quot;Uspeh&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -1102,19 +2330,19 @@ namespace knjizara
 
         private void button5_Click(object sender, EventArgs e)
         {
-            if (redKnjizara.Count == 0)
+            if (stekRezervacija.Count == 0)
             {
-                MessageBox.Show(&quot;Nema knjiga u knjizari za statistiku!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(&quot;Nema rezervacija za statistiku!&quot;, &quot;Obavestenje&quot;, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            StatistikaForm sf = new StatistikaForm(redKnjizara);
+            StatistikaForm sf = new StatistikaForm(stekRezervacija);
             sf.ShowDialog();
         }
 
         private void button6_Click(object sender, EventArgs e)
         {
-            DialogResult dr = MessageBox.Show($&quot;Ukupna vrednost knjizare je: {Knjiga.ukupnaCenaKnjizare:F2}.\nDa li ste sigurni da zelite da zatvorite program?&quot;, &quot;Kraj programa&quot;, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            DialogResult dr = MessageBox.Show($&quot;Ukupna vrednost rezervacija je: {Karta.ukupnaCena:F2}.\nDa li ste sigurni da zelite da zatvorite program?&quot;, &quot;Kraj programa&quot;, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (dr == DialogResult.Yes)
             {
                 Application.Exit();
@@ -1125,7 +2353,7 @@ namespace knjizara
 </article><article class="fajl">
   <header class="fajl-zaglavlje">
     <div>
-      <span class="fajl-ime">DodajKnjiguForm.cs</span>
+      <span class="fajl-ime">UnosForm.cs</span>
       <span class="fajl-opis">forma za unos &middot; 85 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
@@ -1140,57 +2368,57 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace knjizara
+namespace rezervacije
 {
-    public partial class DodajKnjiguForm : Form
+    public partial class UnosForm : Form
     {
-        public Knjiga NovaKnjiga { get; private set; }
-        private Queue&lt;Knjiga&gt; postojeceKnjige;
-        public DodajKnjiguForm(Queue&lt;Knjiga&gt; knjige)
+        public Karta NovaKarta { get; private set; }
+        private Stack&lt;Karta&gt; postojeceRezervacije;
+        public UnosForm(Stack&lt;Karta&gt; rezervacije)
         {
             InitializeComponent();
-            this.postojeceKnjige = knjige;
+            this.postojeceRezervacije = rezervacije;
 
-            // Dinamicko popunjavanje ComboBox-a izdavackim kucama iz recnika
-            comboBox1.Items.Clear();
-            foreach (var izdavac in Knjiga.cenePoIzdavacu.Keys)
+            foreach (var prevoz in Karta.cenePrevoza.Keys)
             {
-                comboBox1.Items.Add(izdavac);
+                comboBox1.Items.Add(prevoz);
             }
-            if (comboBox1.Items.Count &gt; 0)
-                comboBox1.SelectedIndex = 0;
+            comboBox1.SelectedIndex = 0;
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
             try
             {
-                // 1. Provera naziva (bar 3 karaktera)
-                string naziv = textBox1.Text.Trim();
-                if (naziv.Length &lt; 3)
+                string prezime = textBox1.Text.Trim();
+                if (prezime.Length &lt; 2)
                 {
-                    throw new Exception(&quot;Naziv knjige mora imati bar tri karaktera!&quot;);
+                    throw new Exception(&quot;Prezime mora imati bar dva karaktera!&quot;);
                 }
 
-                // 2. Provera da li vec postoji knjiga sa istim nazivom
-                foreach (var k in postojeceKnjige)
+                foreach (var k in postojeceRezervacije)
                 {
-                    if (k.NazivKnjige.Equals(naziv, StringComparison.OrdinalIgnoreCase))
+                    if (k.Prezime.Equals(prezime, StringComparison.OrdinalIgnoreCase))
                     {
-                        throw new Exception(&quot;Knjiga sa istim nazivom vec postoji u knjizari!&quot;);
+                        throw new Exception(&quot;Rezervacija na to prezime vec postoji!&quot;);
                     }
                 }
 
-                // 3. Provera broja stranica (mora biti ceo broj veci od 1)
-                int brojStrana;
-                if (!int.TryParse(textBox2.Text.Trim(), out brojStrana) || brojStrana &lt;= 1)
+                int brojKarata;
+                if (!int.TryParse(textBox2.Text.Trim(), out brojKarata) || brojKarata &lt;= 0)
                 {
-                    throw new Exception(&quot;Broj stranica knjige mora biti validan ceo broj veci od 1!&quot;);
+                    throw new Exception(&quot;Broj karata mora biti ceo broj veci od nule!&quot;);
                 }
 
-                string izdavac = comboBox1.SelectedItem.ToString();
+                string prevoz = comboBox1.SelectedItem.ToString();
 
-                NovaKnjiga = new Knjiga(naziv, izdavac, brojStrana);
+                string nacinPlacanja = &quot;kes&quot;;
+                if (radioButton2.Checked)
+                {
+                    nacinPlacanja = &quot;kartica&quot;;
+                }
+
+                NovaKarta = new Karta(prezime, brojKarata, nacinPlacanja, prevoz);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -1204,8 +2432,8 @@ namespace knjizara
         {
             textBox1.Clear();
             textBox2.Clear();
-            if (comboBox1.Items.Count &gt; 0)
-                comboBox1.SelectedIndex = 0;
+            comboBox1.SelectedIndex = 0;
+            radioButton1.Checked = true;
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -1219,7 +2447,7 @@ namespace knjizara
   <header class="fajl-zaglavlje">
     <div>
       <span class="fajl-ime">StatistikaForm.cs</span>
-      <span class="fajl-opis">statistika &middot; 84 redova</span>
+      <span class="fajl-opis">statistika &middot; 81 redova</span>
     </div>
     <button class="kopiraj" type="button">Kopiraj</button>
   </header>
@@ -1234,19 +2462,19 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 
-namespace knjizara
+namespace rezervacije
 {
     public partial class StatistikaForm : Form
     {
-        private Queue&lt;Knjiga&gt; knjige;
-        public StatistikaForm(Queue&lt;Knjiga&gt; datiKnjige)
+        private Stack&lt;Karta&gt; karte;
+        public StatistikaForm(Stack&lt;Karta&gt; dateKarte)
         {
             InitializeComponent();
-            this.knjige = datiKnjige;
+            this.karte = dateKarte;
 
-            foreach (var k in knjige)
+            foreach (var k in karte)
             {
-                checkedListBox1.Items.Add(k.NazivKnjige, true);
+                checkedListBox1.Items.Add(k.Prezime, true);
             }
 
             radioButton1.Checked = true;
@@ -1259,17 +2487,18 @@ namespace knjizara
 
             Series serija = new Series(&quot;Series1&quot;);
             serija.ChartType = SeriesChartType.Line;
+            serija.IsValueShownAsLabel = true;
             serija.Legend = &quot;Legend1&quot;;
 
             foreach (var item in checkedListBox1.CheckedItems)
             {
-                string naziv = item.ToString();
-                foreach (var k in knjige)
+                string prezime = item.ToString();
+                foreach (var k in karte)
                 {
-                    if (k.NazivKnjige == naziv)
+                    if (k.Prezime == prezime)
                     {
-                        double vrednost = radioButton1.Checked ? k.BrojStranica : k.UkupnaCenaProizvoda;
-                        serija.Points.AddXY(naziv, vrednost);
+                        double vrednost = radioButton1.Checked ? k.BrojKarata : k.Cena;
+                        serija.Points.AddXY(prezime, vrednost);
                     }
                 }
             }
@@ -1278,6 +2507,7 @@ namespace knjizara
             chart1.Legends.Clear();
             chart1.Legends.Add(new Legend(&quot;Legend1&quot;));
         }
+
         private void button1_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -1285,17 +2515,12 @@ namespace knjizara
 
         private void radioButton1_CheckedChanged(object sender, EventArgs e)
         {
-            OsveziGrafikon();
+            if (radioButton1.Checked) OsveziGrafikon();
         }
 
         private void radioButton2_CheckedChanged(object sender, EventArgs e)
         {
-            OsveziGrafikon();
-        }
-
-        private void chart1_Click(object sender, EventArgs e)
-        {
-
+            if (radioButton2.Checked) OsveziGrafikon();
         }
 
         private void checkedListBox1_ItemCheck(object sender, ItemCheckEventArgs e)
